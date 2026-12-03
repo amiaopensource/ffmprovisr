@@ -1965,6 +1965,34 @@ If the error message includes other parts of the command, such as a flag, that i
     <div class="well">
     <h2 id="metadata">View or strip metadata</h2>
 
+    <label class="recipe" for="chapter-list-remux">Replace chapters from a text file</label>
+    <input type="checkbox" id="chapter-list-remux">
+    <div class="hiding">
+      <h5>Replace chapters from a text file without re-encoding</h5>
+      <p>Save a UTF-8 file named <em>chapters.ffmetadata</em>. For a three-second video, this example starts the second chapter at 1.250 seconds:</p>
+      <pre>;FFMETADATA1
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=1250
+title=Opening
+[CHAPTER]
+TIMEBASE=1/1000
+START=1250
+END=3000
+title=Demo</pre>
+      <p><code>ffmpeg -n -i input.mp4 -f ffmetadata -i chapters.ffmetadata -map 0:v:0 -map "0:a?" -map_metadata 0 -map_chapters 1 -c copy with-chapters.mp4</code></p>
+      <dl>
+        <dt>TIMEBASE=1/1000</dt><dd>START and END are integer milliseconds. Repeat the timebase for each chapter and set the final END to the actual program end.</dd>
+        <dt>-map 0:v:0 -map "0:a?"</dt><dd>selects the first video stream and any audio streams from input 0. This example is for an access copy: it does not carry additional video, subtitle, attachment or data streams.</dd>
+        <dt>-map_metadata 0 -map_chapters 1</dt><dd>takes global metadata from the source video, but takes the complete replacement chapter list from the second input (input 1).</dd>
+        <dt>-c copy -n</dt><dd>copies the selected streams without re-encoding and refuses to overwrite an existing file.</dd>
+      </dl>
+      <p>For a Matroska access copy, use <em>with-chapters.mkv</em> as the output instead, if the selected streams are compatible with that container. Check the chapters in the written file with <code>ffprobe -v error -show_chapters with-chapters.mp4</code> (use the actual output name). The output may use a different timebase: compare the times in seconds and the chapter titles.</p>
+      <p>See the <a href="https://ffmpeg.org/ffmpeg-formats.html#Metadata-2">FFmpeg metadata format</a> for escaping special characters in titles.</p>
+      <p class="link"></p>
+    </div>
+
     <!-- Pull specs -->
     <label class="recipe" for="pull_specs">Pull specs from video file</label>
     <input type="checkbox" id="pull_specs">
